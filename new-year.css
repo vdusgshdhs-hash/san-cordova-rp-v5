@@ -1,0 +1,87 @@
+/* New Year colors and lighting, layered over the existing layout. */
+.announcement-bar {
+  background: linear-gradient(100deg, #4e1c28, #762e38 45%, #30251c);
+  border-bottom-color: #dbaa6555;
+  color: #fff2d8;
+}
+.holiday-notice { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.holiday-notice .pulse-dot { flex: none; background: #ffdc91; box-shadow: 0 0 8px #ffbd6f9c; }
+.holiday-header-actions { display: flex; align-items: center; gap: 13px; flex-shrink: 0; }
+.holiday-header-actions a { color: #ffecce; font-weight: 800; text-decoration: none; }
+.holiday-snow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 2px 7px;
+  border: 1px solid #ffe0aa55;
+  border-radius: 5px;
+  background: #281b1b77;
+  color: #fff2d8;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.holiday-snow[aria-pressed=false] { color: #e4cabb; background: transparent; }
+.holiday-header-actions :focus-visible { outline: 2px solid #ffe0a6; outline-offset: 2px; }
+.header { border-bottom-color: #d5a76570; }
+.holiday-garland {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 32px;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 37px 14px at 37px 0, transparent 89%, #887557b3 92% 96%, transparent 99%) 0 0 / 74px 23px repeat-x;
+}
+.holiday-garland::before, .holiday-garland::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.holiday-garland::before {
+  background:
+    radial-gradient(circle at 16px 9px, #fff3d0 1.5px, #ffb75d99 2.5px, #ffad4621 6px, transparent 10px),
+    radial-gradient(circle at 38px 15px, #ffe7b8 1.6px, #ffb960aa 2.8px, #ffb96026 7px, transparent 12px),
+    radial-gradient(circle at 60px 9px, #ffd9ad 1.4px, #ffa15880 2.6px, #ffa15822 6px, transparent 10px);
+  background-size: 74px 30px;
+  background-repeat: repeat-x;
+}
+.holiday-garland::after {
+  opacity: .45;
+  background: radial-gradient(circle at 38px 15px, #ffd494aa, #ffba6244 4px, transparent 12px) 0 0 / 148px 30px repeat-x;
+}
+.v5-hero-inner { padding-top: 43px; }
+.v5-hero .v5-hero-overline { display: flex; align-items: center; gap: 10px; color: #ffe0a7; }
+.v5-hero-overline .holiday-star { font-size: 16px; line-height: 1; text-shadow: 0 0 10px #ffc26fbb; }
+.v5-hero h1 em { color: #f6d49a; }
+.v5-hero-gradient {
+  background: linear-gradient(90deg, #090f17 1%, #0c121be6 25%, #0b121b99 51%, #0b121b14 78%),
+    linear-gradient(0deg, #0b1119ed, transparent 32%, transparent 75%, #0b111975);
+}
+.v5-hero-lower { border-top-color: #f2cf9170; }
+.v5-hero-stamp { color: #ffdf9c; }
+.site-shortcuts { background: radial-gradient(ellipse at top right, #593b271b, transparent 65%), var(--bg2); }
+.site-shortcuts a:first-child { border-color: var(--gold-dark); }
+.site-shortcuts a:first-child > svg { color: var(--gold); background: color-mix(in srgb, var(--gold) 15%, var(--surface)); }
+.footer { border-top-color: #d5a76570; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .holiday-garland::after { animation: holiday-light 5.5s ease-in-out infinite alternate; }
+  @keyframes holiday-light { from { opacity: .2; } to { opacity: .62; } }
+}
+@media (max-width: 720px) {
+  .holiday-notice { gap: 5px; }
+  .holiday-header-actions { gap: 7px; }
+  .holiday-snow { min-height: 24px; padding-inline: 5px; font-size: 9px; }
+  .v5-hero-inner { padding-top: 35px; }
+  .v5-hero-background { object-position: 83% center; }
+  .v5-hero-gradient {
+    background: linear-gradient(90deg, #0b111bd9, #0b111b70 63%, #0b111b38),
+      linear-gradient(0deg, #0c1119ee, transparent 33%, #0c111925 77%, #0b11196b);
+  }
+}
+@media print {
+  .holiday-garland, .holiday-snow { display: none; }
+}

@@ -1,0 +1,117 @@
+/* Shared navigation and document reading refinements. */
+.v5-hero {
+  min-height: 590px;
+  height: clamp(590px, 75svh, 720px);
+}
+.v5-hero-inner { padding-block: 30px 25px; }
+.v5-hero-middle { transform: none; }
+.v5-hero h1 { font-size: clamp(76px, 8.25vw, 134px); }
+.v5-hero-middle > p { margin-bottom: 22px; }
+.v5-hero-lower { padding-top: 16px; }
+.v5-hero:after { opacity: .22; }
+.site-shortcuts {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+}
+.site-shortcuts .wrap {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-block: 18px;
+}
+.site-shortcuts a {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 76px;
+  padding: 12px 15px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.site-shortcuts a > svg {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--gold);
+}
+.site-shortcuts strong, .site-shortcuts small { display: block; }
+.site-shortcuts strong { font-size: 14px; line-height: 1.4; }
+.site-shortcuts small { margin-top: 3px; color: var(--muted); font-size: 12px; }
+.site-shortcuts a:hover, .hb-card:hover { border-color: var(--gold-dark); background: var(--surface-2); }
+.header a:focus-visible, .header button:focus-visible, #main-content a:focus-visible,
+#main-content button:focus-visible, #search-overlay :focus-visible {
+  outline: 2px solid var(--gold-dark);
+  outline-offset: 3px;
+}
+.hb-hero { min-height: 330px; }
+.hb-hero-body { padding-block: 48px; }
+.hb-hero h1 { font-size: clamp(65px, 8vw, 105px); }
+.hb-hero p { font-size: 15px; }
+.hb-hero-links { margin-top: 21px; }
+.hb-index { padding-top: 34px; }
+.hb-status {
+  border-radius: 20px;
+  border: 1px solid #675237;
+  background: #30261c;
+  padding: 4px 9px;
+  letter-spacing: .06em;
+}
+.hb-catalog { gap: 12px; }
+.hb-card {
+  min-height: 170px;
+  padding: 19px;
+  border-radius: 8px;
+}
+.hb-card h3 { margin: 0; font-size: clamp(21px, 2.2vw, 30px); line-height: 1; }
+.hb-card p { margin: 8px 0 16px; font-size: 13px; line-height: 1.55; }
+.hb-card-foot { margin-top: auto; padding-top: 10px; }
+.hb-search { border-radius: 6px; }
+.hb-search:focus-within { border-color: var(--gold-dark); }
+.hb-search input { font-size: 16px; }
+.hb-rule:target, .hb-rule.rule-highlight { background: var(--surface-2); box-shadow: inset 3px 0 var(--gold-dark); }
+.hb-rule { scroll-margin-top: 12px; }
+.hb-copy { min-width: 32px; min-height: 36px; border-radius: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-shortcuts a, .hb-card {
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .site-shortcuts a:hover, .hb-card:hover { box-shadow: 0 5px 16px #0002; }
+  .mobile-drawer { animation: drawer-appear 150ms ease-out both; }
+  @keyframes drawer-appear {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+@media (max-width: 720px) {
+  .header { backdrop-filter: none; background: #0b0d10; }
+  .mobile-drawer { max-height: min(72dvh, 620px); overflow-y: auto; overscroll-behavior: contain; }
+  .mobile-drawer .nav-link { min-height: 44px; }
+  .v5-hero { min-height: 0; height: auto; }
+  .v5-hero-inner { min-height: 515px; padding-block: 20px; gap: 16px; }
+  .v5-hero-middle { padding-top: 12px; }
+  .v5-hero h1 { font-size: clamp(48px, 12.2vw, 85px); }
+  .v5-hero-overline { margin-bottom: 13px; }
+  .v5-hero-middle > p { margin-block: 16px 19px; }
+  .site-shortcuts .wrap { grid-template-columns: 1fr; gap: 7px; padding-block: 12px; }
+  .site-shortcuts a { min-height: 60px; padding-block: 8px; }
+  .hb-hero { min-height: 0; }
+  .hb-hero-body { padding-block: 33px 35px; }
+  .hb-hero h1 { font-size: clamp(54px, 14vw, 76px); }
+  .hb-hero p { font-size: 14px; line-height: 1.65; }
+  .hb-hero-links { margin-top: 16px; }
+  .hb-index { padding-top: 25px; }
+  .hb-card { min-height: 0; padding: 15px; }
+  .hb-doc-hero h1 { overflow-wrap: anywhere; }
+  .hb-rule { grid-template-columns: 43px minmax(0, 1fr) 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .site-shortcuts a, .hb-card, .mobile-drawer { transition: none; animation: none; }
+}

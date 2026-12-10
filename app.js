@@ -13,6 +13,7 @@ const putLocal=(key,value)=>{try{localStorage.setItem(key,value)}catch{}};
 const readSaved=()=>{try{const v=JSON.parse(getLocal('sc5-saved','[]'));return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]}catch{return []}};
 const state={saved:readSaved(),fontSize:Number(getLocal('sc5-font','15'))||15,lang:getLocal('sc4-lang','ru'),theme:getLocal('sc4-theme','dark'),snow:getLocal('sc4-snow','yes')==='yes',menu:false,search:false,activeFilter:'all',docQuery:'',articleQuery:'',factionQuery:'',reformFilter:'all'};
 const isUA=()=>state.lang==='ua';
+const reducedMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const icons={
  bookmark:'<path d="M5 3.5A1.5 1.5 0 0 1 6.5 2h11A1.5 1.5 0 0 1 19 3.5V22l-7-5-7 5Z"/>',printer:'<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/>',
 
@@ -40,12 +41,16 @@ const ru=(s,ua)=>isUA()&&ua?ua:s;
 function articleWord(n){const v=n%100,k=n%10;if(isUA())return v>10&&v<15?'статей':k===1?'стаття':k>=2&&k<=4?'статті':'статей';return v>10&&v<15?'статей':k===1?'статья':k>=2&&k<=4?'статьи':'статей'}
 function tgButton(cls='button button-accent',label='Telegram'){return `<a class="${cls}" href="${TG}" target="_blank" rel="noopener noreferrer"><img src="assets/telegram-icon.webp" class="tg-icon" alt="">${label}${ico('ext',15)}</a>`}
 function tag(label,kind='default'){return `<span class="tag ${kind}">${label}</span>`}
-function navLink(path,label){const cur=route().path;const active=(path==='/'?cur==='/' :cur===path||(path==='/documents'&&cur==='/documents'))?' active':'';return `<a class="nav-link${active}" href="#${path}">${label}</a>`}
-function renderHeader(){const el=$('#app-header');el.innerHTML=`<div class="announcement-bar"><div class="wrap notice-flex"><span><span class="pulse-dot"></span> <strong>SAN CORDOVA  /  ЗИМА 2026</strong></span><span class="notice-edition">ROBLOX ROLEPLAY COMMUNITY <span class="bar-split">/</span> PORTAL / 05</span><a href="#/updates">${t('updates')} ${ico('arrow',12)}</a></div></div>
+function navLink(path, label) {
+  const current = route().path;
+  const active = current === path || (path === '/handbook' && current === '/rules') || (path === '/zones' && current === '/map');
+  return `<a class="nav-link${active ? ' active' : ''}" href="#${path}"${active ? ' aria-current="page"' : ''}>${label}</a>`;
+}
+function renderHeader(){const el=$('#app-header');el.innerHTML=`<div class="announcement-bar"><div class="wrap notice-flex"><span class="holiday-notice"><span class="pulse-dot" aria-hidden="true"></span><strong>SAN CORDOVA / ${ru('НОВЫЙ ГОД','НОВИЙ РІК')}</strong></span><span class="notice-edition">ROBLOX ROLEPLAY COMMUNITY <span class="bar-split">/</span> PORTAL / 05</span><div class="holiday-header-actions"><a href="#/updates">${t('updates')}</a><button class="holiday-snow" data-act="snow" aria-label="${ru('Снегопад','Снігопад')}" aria-pressed="${state.snow && !reducedMotion()}"${reducedMotion() ? ' disabled' : ''}><span aria-hidden="true">❄</span> ${ru('Снег','Сніг')}</button></div></div></div>
 <header class="header"><div class="wrap header-inner"><a class="brand" href="#/" aria-label="San Cordova — главная"><span class="brand-mark"><img src="assets/seal.webp" alt=""></span><span class="brand-copy"><strong>SAN CORDOVA</strong><small>ROLEPLAY COMMUNITY · 2026</small></span></a>
-<nav class="nav" aria-label="Основная навигация">${navLink('/',t('home'))}${navLink('/documents',t('laws'))}${navLink('/reform',ru('Реформа','Реформа'))}${navLink('/factions',t('factions'))}${navLink('/zones',t('zones'))}${navLink('/guide',t('guide'))}${navLink('/handbook',ru('Правила · 7','Правила · 7'))}</nav>
+<nav class="nav" aria-label="Основная навигация">${navLink('/',t('home'))}${navLink('/documents',t('laws'))}${navLink('/reform',ru('Реформа','Реформа'))}${navLink('/factions',t('factions'))}${navLink('/zones',t('zones'))}${navLink('/guide',t('guide'))}${navLink('/handbook',ru('Правила','Правила'))}</nav>
 <div class="header-actions"><button class="header-tool search-tool" data-act="search" title="${t('search')}">${ico('search',18)}<span>${t('search')}</span><kbd>Ctrl K</kbd></button><div class="language-switch" aria-label="Выбор языка"><button class="${!isUA()?'selected':''}" data-act="lang" data-value="ru" aria-pressed="${!isUA()}">RU</button><span>/</span><button class="${isUA()?'selected':''}" data-act="lang" data-value="ua" aria-pressed="${isUA()}">UA</button></div><button class="header-tool theme-tool" data-act="theme" title="Тема">${ico(state.theme==='dark'?'sun':'moon',18)}</button>${tgButton('tg-header','Telegram')}<button class="header-tool menu-toggle" data-act="menu" aria-label="${state.menu?t('closeMenu'):t('openMenu')}" aria-expanded="${state.menu}">${ico(state.menu?'close':'menu',21)}</button></div></div>
-${state.menu?`<div class="mobile-drawer"><nav>${navLink('/',t('home'))}${navLink('/documents',t('laws'))}${navLink('/reform',ru('Реформа','Реформа'))}${navLink('/factions',t('factions'))}${navLink('/zones',t('zones'))}${navLink('/guide',t('guide'))}${navLink('/handbook',ru('Правила · 7','Правила · 7'))}${navLink('/updates',t('updates'))}</nav><button class="drawer-search" data-act="search">${ico('search',18)} ${t('search')} ${ico('arrow',16)}</button>${tgButton('button button-accent drawer-tg',t('toTelegram'))}</div>`:''}</header>`}
+${state.menu?`<div class="mobile-drawer"><nav>${navLink('/',t('home'))}${navLink('/documents',t('laws'))}${navLink('/reform',ru('Реформа','Реформа'))}${navLink('/factions',t('factions'))}${navLink('/zones',t('zones'))}${navLink('/guide',t('guide'))}${navLink('/handbook',ru('Правила','Правила'))}${navLink('/updates',t('updates'))}</nav><button class="drawer-search" data-act="search">${ico('search',18)} ${t('search')} ${ico('arrow',16)}</button>${tgButton('button button-accent drawer-tg',t('toTelegram'))}</div>`:''}</header>`}
 function renderFooter(){const el=$('#app-footer');el.innerHTML=`<footer class="footer"><div class="wrap"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="#/"><img src="assets/seal.webp" alt="" class="footer-seal"><span class="brand-copy"><strong>SAN CORDOVA</strong><small>ROLEPLAY COMMUNITY · 2026</small></span></a><p>${ru('Независимое сообщество Emergency Hamburg. Город, где у каждой истории есть правила.','Незалежна спільнота Emergency Hamburg. Місто, де кожна історія має правила.')}</p></div><div class="footer-links"><span class="footer-heading">${ru('Навигация','Навігація')}</span><a href="#/documents">${t('laws')}</a><a href="#/factions">${t('factions')}</a><a href="#/reform">${ru('Реформа уставов','Реформа статутів')}</a><a href="#/zones">${t('zones')}</a><a href="#/guide">${t('guide')}</a></div><div class="footer-links"><span class="footer-heading">${ru('Документы','Документи')}</span><a href="#/handbook">${ru('Правила проекта','Правила проєкту')}</a><a href="#/updates">${t('updates')}</a><a href="#/reform">${ru('Проект поправок','Проєкт поправок')}</a><a href="#/about">${t('about')}</a><a href="San_Cordova_Laws_v4.md" download>${t('download')}</a></div><div class="footer-connect"><span class="footer-heading">${ru('На связи','На зв’язку')}</span>${tgButton('footer-tg','@SanCordova')}<span class="footer-mini">EMERGENCY HAMBURG · RU / UA</span></div></div><div class="footer-bottom"><span>© 2026 SAN CORDOVA RP · НЕЗАВИСИМЫЙ ФАН-ПРОЕКТ</span><span>SITE EDITION 05+ · LAWS 04 <i></i> ${ru('Проект к утверждению','Проєкт до затвердження')}</span></div></div></footer>`}
 function noticeBanner(){return `<div class="draft-note" role="status">${ico('alert',19)}<div><strong>${t('status')}</strong><span>${t('versionNote')}</span></div><a href="#/updates">${ru('Что меняется','Що змінюється')} ${ico('arrow',14)}</a></div>`}
 function sectionTag(index,label){return `<div class="section-kicker"><span>${String(index).padStart(2,'0')}</span><i></i>${label}</div>`}
@@ -56,19 +61,27 @@ function renderHome(){
   const card=(d,i)=>`<a class="v5-law-card" href="${docHref(d.code)}" aria-label="${esc(d.title)}"><span class="v5-card-identity"><span class="v5-card-order">0${i+1} / ${ru('НОРМАТИВНЫЙ АКТ','НОРМАТИВНИЙ АКТ')}</span><span class="v5-card-code">${esc(d.code)}</span></span><span class="v5-card-main"><strong>${esc(d.title)}</strong><small>${esc(d.summary)}</small></span><span class="v5-card-bottom"><span>${d.articles.length} ${articleWord(d.articles.length)}</span><span class="v5-card-arrow">${ico('arrow',23)}</span></span></a>`;
   return `<div class="v5-home">
   <section class="v5-hero" aria-label="Добро пожаловать в San Cordova">
-    <img class="v5-hero-background" src="assets/hero-cinema.webp" alt="Заснеженная улица San Cordova и патрульный автомобиль" fetchpriority="high">
+    <img class="v5-hero-background" src="assets/hero-new-year.webp" alt="Патрульный автомобиль на заснеженной улице Сан-Кордовы у новогодней ёлки" fetchpriority="high">
     <div class="v5-hero-gradient" aria-hidden="true"></div>
+    <div class="holiday-garland" aria-hidden="true"></div>
     <div class="wrap v5-hero-inner">
-      <div class="v5-hero-upper"><div class="v5-eyebrow"><span class="v5-red-line"></span>${ru('НЕЗАВИСИМОЕ RP-СООБЩЕСТВО','НЕЗАЛЕЖНА RP-СПІЛЬНОТА')} <span class="v5-sep">/</span> EMERGENCY HAMBURG</div><span class="v5-hero-index">SC—2026 <i>✦</i> WINTER SEASON</span></div>
+      <div class="v5-hero-upper"><div class="v5-eyebrow"><span class="v5-red-line"></span>${ru('НЕЗАВИСИМОЕ RP-СООБЩЕСТВО','НЕЗАЛЕЖНА RP-СПІЛЬНОТА')} <span class="v5-sep">/</span> EMERGENCY HAMBURG</div><span class="v5-hero-index">${ru('ЗИМНИЙ СЕЗОН','ЗИМОВИЙ СЕЗОН')} <i>✦</i> 2026 / 27</span></div>
       <div class="v5-hero-middle">
-        <div class="v5-hero-overline">${ru('НОВЫЙ ШТАТ. ТВОЯ ИСТОРИЯ.','НОВИЙ ШТАТ. ТВОЯ ІСТОРІЯ.')}</div>
+        <div class="v5-hero-overline"><span class="holiday-star" aria-hidden="true">✦</span> ${ru('НОВОГОДНИЕ ОГНИ SAN CORDOVA','НОВОРІЧНІ ВОГНІ SAN CORDOVA')}</div>
         <h1>${ru('ЗДЕСЬ<br>НАЧИНАЕТСЯ','ТУТ<br>ПОЧИНАЄТЬСЯ')}<em>${ru('ТВОЯ РОЛЬ.','ТВОЯ РОЛЬ.')}</em></h1>
         <p>${ru('San Cordova — больше, чем просто сервер. Свой город, свои законы, настоящие ролевые истории. Ты выбираешь, кем стать.','San Cordova — більше, ніж просто сервер. Своє місто, власні закони й рольові історії. Ти обираєш, ким стати.')}</p>
         <div class="v5-hero-buttons"><a class="v5-button v5-button-main" href="#/guide">${ru('Начать свою историю','Почати свою історію')}${ico('arrow',21)}</a><a class="v5-button v5-button-ghost" href="#/documents">${ru('Законодательство','Законодавство')}${ico('chevron',18)}</a></div>
       </div>
-      <div class="v5-hero-lower"><div class="v5-hero-stamp"><span>SC / 01</span> <span>${ru('ЗИМА 2026','ЗИМА 2026')}</span></div><span class="v5-hero-credit">SAN CORDOVA · ROLEPLAY COMMUNITY<br>${ru('НЕОФИЦИАЛЬНОЕ СООБЩЕСТВО','НЕОФІЦІЙНА СПІЛЬНОТА')}</span></div>
+      <div class="v5-hero-lower"><div class="v5-hero-stamp"><span>${ru('С НОВЫМ ГОДОМ, SAN CORDOVA!','З НОВИМ РОКОМ, SAN CORDOVA!')}</span></div><span class="v5-hero-credit">SAN CORDOVA · ROLEPLAY COMMUNITY<br>${ru('НЕОФИЦИАЛЬНОЕ СООБЩЕСТВО','НЕОФІЦІЙНА СПІЛЬНОТА')}</span></div>
     </div>
   </section>
+  <nav class="site-shortcuts" aria-label="${ru('Быстрый переход','Швидкий перехід')}">
+    <div class="wrap">
+      <a href="#/handbook">${ico('shield', 20)}<span><strong>${ru('Правила проекта','Правила проєкту')}</strong><small>${ru('На проверке ГА','На перевірці ГА')}</small></span></a>
+      <a href="#/documents">${ico('scale', 20)}<span><strong>${t('laws')}</strong><small>${ru('Кодексы, законы и уставы','Кодекси, закони й статути')}</small></span></a>
+      <a href="#/factions">${ico('users', 20)}<span><strong>${t('factions')}</strong><small>${ru('Службы и организации штата','Служби й організації штату')}</small></span></a>
+    </div>
+  </nav>
   <div class="v5-strip"><div class="wrap v5-strip-inner"><div class="v5-strip-heading"><span>${ru('БЫСТРЫЙ ДОСТУП','ШВИДКИЙ ДОСТУП')}</span><strong>SC / CONNECT</strong></div><div class="v5-strip-item"><span>${ru('Код сервера','Код сервера')}</span><button data-act="copy-server" class="v5-copy-code" title="${ru('Скопировать код','Скопіювати код')}">${PRIVATE_CODE}${ico('copy',16)}</button></div><div class="v5-strip-item"><span>${ru('Сообщество','Спільнота')}</span><a href="${TG}" target="_blank" rel="noopener noreferrer">@SanCordova ${ico('arrow',16)}</a></div><div class="v5-strip-item v5-strip-stats"><span>${n.documentCount} ${ru('документа','документи')}</span><span>${n.articleCount} ${ru('статьи','статті')}</span><span>${n.factionCount} ${ru('фракций','фракцій')}</span></div></div></div>
   ${reformTeaser()}
   <div class="wrap">
@@ -129,25 +142,53 @@ function renderNotFound(){return `<div class="wrap interior not-found"><span>404
 function render(){state.menu=false;renderHeader();renderFooter();const r=route();let html;
 switch(r.path){case'/':html=renderHome();break;case'/documents':html=renderDocs();break;case'/reform':html=renderReform();break;case'/factions':html=renderFactions();break;case'/zones':case'/map':html=renderZones();break;case'/guide':html=renderGuide();break;case'/rules':case'/handbook':html=handbookPage();break;case'/updates':case'/bulletin':case'/proposals':html=renderUpdates();break;case'/about':html=renderAbout();break;default:html=renderNotFound();}
 $('#main-content').innerHTML=html;document.documentElement.lang=isUA()?'uk':'ru';document.documentElement.dataset.theme=state.theme;const name=$('#main-content h1')?.textContent?.replace(/\s+/g,' ').trim()||'San Cordova';document.title=`${r.path==='/'?'San Cordova RP — Главная':name+' · San Cordova RP'}`;
-if(r.path==='/handbook'&&r.params.get('rule'))setTimeout(()=>document.getElementById('hb-rule-'+r.params.get('rule').replace('.','-'))?.scrollIntoView({behavior:'smooth',block:'start'}),120);if(r.path==='/documents'&&!r.params.get('doc'))updateDocRows();if(r.path==='/factions')updateFactions();if(r.path==='/reform'&&!r.params.get('unit'))updateReformList();if(r.path==='/documents'&&r.params.get('doc')&&r.params.get('article'))setTimeout(()=>{const a=$('#article-'+CSS.escape(r.params.get('article')));if(a)a.scrollIntoView({behavior:'smooth',block:'start'});else toast('Статья отсутствует в редакции 4.0')},70);else if(r.path==='/reform'&&r.params.get('article'))setTimeout(()=>{const a=document.getElementById('reform-'+r.params.get('article'));if(a)a.scrollIntoView({behavior:'smooth',block:'start'});},70);else scrollTo({top:0,behavior:'instant'});
+const handbookRule = (r.path === '/handbook' || r.path === '/rules') && r.params.get('rule');
+if (handbookRule) {
+  const rule = document.getElementById('hb-rule-' + handbookRule.replace('.', '-'));
+  rule?.classList.add('rule-highlight');
+  if (rule) requestAnimationFrame(() => rule.scrollIntoView({behavior: 'instant', block: 'start'}));
+}
+if(r.path==='/documents'&&!r.params.get('doc'))updateDocRows();if(r.path==='/factions')updateFactions();if(r.path==='/reform'&&!r.params.get('unit'))updateReformList();if(r.path==='/documents'&&r.params.get('doc')&&r.params.get('article'))setTimeout(()=>{const a=$('#article-'+CSS.escape(r.params.get('article')));if(a)a.scrollIntoView({behavior:'smooth',block:'start'});else toast('Статья отсутствует в редакции 4.0')},70);else if(r.path==='/reform'&&r.params.get('article'))setTimeout(()=>{const a=document.getElementById('reform-'+r.params.get('article'));if(a)a.scrollIntoView({behavior:'smooth',block:'start'});},70);else scrollTo({top:0,behavior:'instant'});
 }
 function updateDocRows(){const root=$('#archive-list');if(!root)return;const q=normalize($('#docs-search')?.value||'');const kind=state.activeFilter;const arr=DATA.documents.filter(d=>(kind==='all'||kind==='saved'&&state.saved.includes(d.code)||d.category===kind)&&(!q||normalize(d.code+' '+d.title+' '+d.summary+' '+d.articles.map(a=>a.id+' '+a.title+' '+a.text).join(' ')).includes(q)));root.innerHTML=arr.length?arr.map(docRow).join(''):`<div class="empty-result">${ico('search',29)}<p>${t('notFound')}</p></div>`;$('#docs-found').textContent=`${ru('Найдено документов','Знайдено документів')}: ${arr.length}`}
 function updateFactions(){const root=$('#factions-list');if(!root)return;const q=normalize($('#faction-search')?.value||'');const arr=DATA.factions.filter(f=>(state.activeFilter==='all'||f.group===state.activeFilter)&&(!q||normalize(f.id+' '+f.ru+' '+f.ua+' '+f.description).includes(q)));root.innerHTML=arr.length?arr.map(factionRow).join(''):`<div class="empty-result">${t('notFound')}</div>`}
 function updateArticles(){const q=normalize($('#article-search')?.value||'');let shown=0;$$('.law-item').forEach(x=>{const hit=!q||normalize(x.textContent).includes(q);x.hidden=!hit;if(hit)shown++});const counter=$('#article-found');if(counter)counter.textContent=shown+' '+articleWord(shown);}
-function makeSearch(){state.search=true;const el=$('#search-overlay');el.hidden=false;el.innerHTML=`<div class="search-scrim" data-act="close-search"></div><div class="search-dialog" role="dialog" aria-modal="true" aria-label="${t('search')}"><div class="search-dialog-input">${ico('search',22)}<input id="global-search" autofocus placeholder="${t('find')}" autocomplete="off"><button data-act="close-search" aria-label="Закрыть">${ico('close',18)}</button></div><div class="search-dialog-results" id="global-results"><div class="search-start"><span>SC SEARCH / V.05</span><p>${ru('Ищи по номеру статьи, названию закона или словам из текста.','Шукай за номером статті, назвою закону або словами з тексту.')}</p></div></div><div class="search-dialog-bottom">ESC — ${ru('закрыть','закрити')} <span>CTRL + K</span></div></div>`;document.body.classList.add('modal-open');setTimeout(()=>$('#global-search')?.focus(),25)}
+function makeSearch(){state.search=true;const el=$('#search-overlay');el.hidden=false;el.innerHTML=`<div class="search-scrim" data-act="close-search"></div><div class="search-dialog" role="dialog" aria-modal="true" aria-label="${t('search')}"><div class="search-dialog-input">${ico('search',22)}<input id="global-search" autofocus placeholder="${t('find')}" autocomplete="off"><button data-act="close-search" aria-label="Закрыть">${ico('close',18)}</button></div><div class="search-dialog-results" id="global-results"><div class="search-start"><span>SC SEARCH / V.05</span><p>${ru('Ищи законы, статьи и правила по названию, номеру или словам из текста.','Шукай закони, статті й правила за назвою, номером або словами з тексту.')}</p></div></div><div class="search-dialog-bottom">ESC — ${ru('закрыть','закрити')} <span>CTRL + K</span></div></div>`;document.body.classList.add('modal-open');setTimeout(()=>$('#global-search')?.focus(),25)}
 function closeSearch(){state.search=false;document.body.classList.remove('modal-open');const el=$('#search-overlay');el.hidden=true;el.innerHTML=''}
-function updateGlobalSearch(){const q=normalize($('#global-search')?.value||'');const out=$('#global-results');if(!out)return;if(!q){out.innerHTML=`<div class="search-start"><span>SC SEARCH / V.05</span><p>${ru('Ищи по номеру статьи, названию закона или словам из текста.','Шукай за номером статті, назвою закону або словами з тексту.')}</p></div>`;return}let hit=[];for(const d of DATA.documents){const header=normalize(d.code+' '+d.title+' '+d.summary);if(header.includes(q))hit.push({score:10,ref:d.code,title:d.title,text:d.summary,url:docHref(d.code)});for(const a of d.articles){let h=normalize(a.id+' '+a.title),body=normalize(a.text);if(h.includes(q)||body.includes(q))hit.push({score:h.includes(q)?8:2,ref:a.id,title:a.title,text:a.text,url:docHref(d.code,a.id)})}}hit.push(...reformSearchHits(q));hit.sort((a,b)=>b.score-a.score);const sorted=hit.slice(0,18);out.innerHTML=sorted.length?sorted.map(x=>`<a class="search-hit" href="${x.url}"><span>${esc(x.ref)}</span><div><strong>${esc(x.title)}</strong><small>${esc(x.text.slice(0,140))}</small></div>${ico('arrow',17)}</a>`).join(''):`<div class="empty-result">${t('notFound')}</div>`}
+function updateGlobalSearch(){const q=normalize($('#global-search')?.value||'');const out=$('#global-results');if(!out)return;if(!q){out.innerHTML=`<div class="search-start"><span>SC SEARCH / V.05</span><p>${ru('Ищи законы, статьи и правила по названию, номеру или словам из текста.','Шукай закони, статті й правила за назвою, номером або словами з тексту.')}</p></div>`;return}let hit=[];for(const d of DATA.documents){const header=normalize(d.code+' '+d.title+' '+d.summary);if(header.includes(q))hit.push({score:10,ref:d.code,title:d.title,text:d.summary,url:docHref(d.code)});for(const a of d.articles){let h=normalize(a.id+' '+a.title),body=normalize(a.text);if(h.includes(q)||body.includes(q))hit.push({score:h.includes(q)?8:2,ref:a.id,title:a.title,text:a.text,url:docHref(d.code,a.id)})}}hit.push(...reformSearchHits(q), ...handbookSearchHits(q));hit.sort((a,b)=>b.score-a.score);const sorted=hit.slice(0,18);out.innerHTML=sorted.length?sorted.map(x=>`<a class="search-hit" href="${x.url}"><span>${esc(x.ref)}</span><div><strong>${esc(x.title)}</strong><small>${esc(x.text.slice(0,140))}</small></div>${ico('arrow',17)}</a>`).join(''):`<div class="empty-result">${t('notFound')}</div>`}
 function toast(msg){const root=$('#toast-root');if(!root)return;root.innerHTML=`<div class="toast">${ico('check',16)} ${esc(msg)}</div>`;clearTimeout(toast.timer);toast.timer=setTimeout(()=>root.innerHTML='',2300)}
 function copy(s){if(navigator.clipboard?.writeText){navigator.clipboard.writeText(s).then(()=>toast(t('copied')),()=>fallbackCopy(s));}else fallbackCopy(s)}
 function fallbackCopy(s){const el=document.createElement('textarea');el.value=s;el.style.cssText='position:fixed;left:-9999px;top:0';document.body.append(el);el.select();try{document.execCommand('copy');toast(t('copied'))}catch{toast(s)}el.remove()}
-function initSnow(){const el=$('#snowfield');el.innerHTML='';if(!state.snow||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const n=30;for(let i=0;i<n;i++){const fl=document.createElement('i');fl.style.cssText=`--left:${(i*43.21)%100}%;--dur:${14+(i*13)%19}s;--delay:-${(i*5.9)%31}s;--size:${2+(i%3)}px;--drift:${(i%2?1:-1)*(15+i%20)}px;opacity:${.15+(i%5)*.09}`;el.append(fl)}}
+function initSnow(){const el=$('#snowfield');el.innerHTML='';if(!state.snow||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const n=window.matchMedia('(max-width: 720px)').matches ? 10 : 24;for(let i=0;i<n;i++){const fl=document.createElement('i');fl.style.cssText=`--left:${(i*43.21)%100}%;--dur:${14+(i*13)%19}s;--delay:-${(i*5.9)%31}s;--size:${2+(i%3)}px;--drift:${(i%2?1:-1)*(15+i%20)}px;opacity:${.15+(i%5)*.09}`;el.append(fl)}}
 function init(){if(!DATA||!DATA.documents){$('#main-content').textContent='Ошибка загрузки документов';return}document.documentElement.dataset.theme=state.theme;render();initSnow()}
-window.addEventListener('hashchange',()=>{if(state.search)closeSearch();state.activeFilter='all';state.reformFilter='all';render()});
+window.addEventListener('hashchange', () => {
+  if (state.search) closeSearch();
+  state.activeFilter = 'all';
+  state.reformFilter = 'all';
+  render();
+  const main = $('#main-content');
+  main.focus({preventScroll: true});
+  if (!reducedMotion() && !route().params.has('rule') && !route().params.has('article')) {
+    main.getAnimations?.().forEach(animation => animation.cancel());
+    main.animate?.([{opacity: .65}, {opacity: 1}], {duration: 150, easing: 'ease-out'});
+  }
+});
+$('.skip-link').addEventListener('click', event => {
+  event.preventDefault();
+  $('#main-content').focus();
+});
 document.addEventListener('input',ev=>{if(ev.target.id==='docs-search')updateDocRows();if(ev.target.id==='faction-search')updateFactions();if(ev.target.id==='article-search')updateArticles();if(ev.target.id==='global-search')updateGlobalSearch();if(ev.target.id==='reform-search')updateReformList();if(ev.target.id==='reform-article-search')updateReformArticles()});
 document.addEventListener('click',ev=>{const btn=ev.target.closest('[data-act]');if(!btn){if(state.search&&ev.target.closest('.search-hit'))closeSearch();return}const act=btn.dataset.act;if(act==='toc'){ev.preventDefault();const target=$('#'+CSS.escape(btn.dataset.target));target?.scrollIntoView({behavior:'smooth',block:'start'});return}ev.preventDefault();
  if(act==='lang'){state.lang=btn.dataset.value;putLocal('sc4-lang',state.lang);render();return}
  if(act==='theme'){state.theme=state.theme==='dark'?'light':'dark';putLocal('sc4-theme',state.theme);document.documentElement.dataset.theme=state.theme;renderHeader();return}
- if(act==='menu'){state.menu=!state.menu;renderHeader();return}
+ if(act==='menu'){state.menu=!state.menu;renderHeader();$('[data-act=menu]')?.focus();return}
+ if (act === 'snow') {
+   state.snow = !state.snow;
+   putLocal('sc4-snow', state.snow ? 'yes' : 'no');
+   btn.setAttribute('aria-pressed', String(state.snow));
+   initSnow();
+   return;
+ }
  if(act==='search'){makeSearch();return}
  if(act==='close-search'){closeSearch();return}
  if(act==='reform-filter'){state.reformFilter=btn.dataset.value;$$('.reform-filter').forEach(x=>{x.classList.toggle('is-active',x===btn);x.setAttribute('aria-pressed',String(x===btn))});updateReformList();return}
@@ -161,5 +202,12 @@ document.addEventListener('click',ev=>{const btn=ev.target.closest('[data-act]')
  if(act==='reform-copy-link'){const uid=route().params.get('unit');if(uid)copy(absLink(reformHref(uid,btn.dataset.article)));return}
  if(act==='copy-article-link'){copy(absLink(docHref(btn.dataset.doc,btn.dataset.article)));return}
 });
-document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'){ev.preventDefault();state.search?closeSearch():makeSearch()}if(ev.key==='Escape'&&state.search)closeSearch()});
+document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'){ev.preventDefault();state.search?closeSearch():makeSearch()}if(ev.key==='Escape'){if(state.search)closeSearch();else if(state.menu){state.menu=false;renderHeader();$('[data-act=menu]')?.focus()}}});
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+motionPreference.addEventListener?.('change', () => {
+  const snowButton = $('[data-act=snow]');
+  snowButton.disabled = motionPreference.matches;
+  snowButton.setAttribute('aria-pressed', String(state.snow && !motionPreference.matches));
+  initSnow();
+});
 init();
